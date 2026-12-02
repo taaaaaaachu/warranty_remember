@@ -115,6 +115,17 @@
 	--radius-2xl: calc(var(--radius) * 1.8);
 	--radius-3xl: calc(var(--radius) * 2.2);
 	--radius-4xl: calc(var(--radius) * 2.6);
+	/* 登録直後の保証登録を一覧で目立たせる(animate-highlight) */
+	--animate-highlight: highlight-pulse 0.9s ease-in-out 3;
+	@keyframes highlight-pulse {
+		0%,
+		100% {
+			box-shadow: none;
+		}
+		50% {
+			box-shadow: 0 0 0 3px var(--ring);
+		}
+	}
 }
 
 @layer base {

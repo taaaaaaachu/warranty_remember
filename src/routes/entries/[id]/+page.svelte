@@ -1,4 +1,9 @@
 <script lang="ts">
+	import { Card, CardContent, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+	import Plus from '@lucide/svelte/icons/plus';
+	import X from '@lucide/svelte/icons/x';
 	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import WarrantyEntryForm from '#lib/components/WarrantyEntryForm.svelte';
@@ -70,42 +75,44 @@
 	}
 </script>
 
-<a href={resolve('/')} style="color:var(--muted); text-decoration:none; font-size:0.9rem;">← 一覧へ戻る</a>
-<div style="display:flex; justify-content:space-between; align-items:center;">
-	<h1 style="font-size:1.3rem;">{data.entry.name}</h1>
+<a href={resolve('/')} class="text-sm text-muted-foreground hover:text-foreground">← 一覧へ戻る</a>
+<div class="mt-2 mb-4 flex items-center justify-between gap-2">
+	<h1 class="text-2xl font-semibold">{data.entry.name}</h1>
 	{#if data.entry.archivedAt}
-		<span style="color:var(--muted); font-size:0.85rem;">アーカイブ済み</span>
+		<Badge variant="secondary">アーカイブ済み</Badge>
 	{/if}
 </div>
 
-<div style="background:var(--card); border:1px solid var(--border); border-radius:0.6rem; padding:0.9rem; margin-bottom:1rem;">
-	<h2 style="margin:0 0 0.6rem; font-size:1rem;">添付画像</h2>
-	{#if data.attachments.length > 0}
-		<div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.7rem;">
-			{#each data.attachments as attachment (attachment.id)}
-				<div style="position:relative; width:7rem; height:7rem;">
-					<img
-						src={`/api/attachments/${attachment.id}`}
-						alt="添付画像"
-						style="width:100%; height:100%; object-fit:cover; border-radius:0.4rem; border:1px solid var(--border);"
-					/>
-					<button
-						type="button"
-						onclick={() => deleteAttachment(attachment.id)}
-						aria-label="この画像を削除"
-						style="position:absolute; top:-0.4rem; right:-0.4rem; width:1.5rem; height:1.5rem; border-radius:50%; border:none; background:var(--danger); color:#fff; cursor:pointer;"
-						>×</button
-					>
-				</div>
-			{/each}
-		</div>
-	{/if}
-	<label style="display:inline-block; background:var(--card); border:1px solid var(--border); border-radius:0.5rem; padding:0.4rem 0.7rem; cursor:pointer;">
-		{uploading ? 'アップロード中…' : '＋ 画像を追加'}
-		<input bind:this={fileInput} onchange={uploadFiles} type="file" accept="image/*" multiple style="display:none;" disabled={uploading} />
-	</label>
-	{#if uploadError}<p style="color:var(--danger);">{uploadError}</p>{/if}
-</div>
+<Card class="mb-4">
+	<CardHeader>
+		<CardTitle>添付画像</CardTitle>
+	</CardHeader>
+	<CardContent class="flex flex-col gap-3">
+		{#if data.attachments.length > 0}
+			<div class="flex flex-wrap gap-3">
+				{#each data.attachments as attachment (attachment.id)}
+					<div class="relative size-28">
+						<img src={`/api/attachments/${attachment.id}`} alt="添付画像" class="size-full rounded-md border object-cover" />
+						<Button
+							type="button"
+							size="icon-xs"
+							onclick={() => deleteAttachment(attachment.id)}
+							aria-label="この画像を削除"
+							class="absolute -top-2 -right-2 rounded-full bg-destructive text-white hover:bg-destructive/90"
+						>
+							<X />
+						</Button>
+					</div>
+				{/each}
+			</div>
+		{/if}
+		<label class={buttonVariants({ variant: 'outline', class: 'cursor-pointer self-start has-disabled:opacity-50' })}>
+			{#if !uploading}<Plus />{/if}{uploading ? 'アップロード中…' : '画像を追加'}
+			<input bind:this={fileInput} onchange={uploadFiles} type="file" accept="image/*" multiple class="hidden" disabled={uploading} />
+		</label>
+		{#if uploadError}<p class="text-sm text-destructive">{uploadError}</p>{/if}
+	</CardContent>
+</Card>
 
 {#key data.entry.id}
 	<WarrantyEntryForm
@@ -128,12 +135,10 @@
 	/>
 {/key}
 
-<div style="margin-top:1.5rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
-	<button type="button" onclick={toggleArchive} style="border:1px solid var(--warn); background:var(--card); color:var(--warn); border-radius:0.5rem; padding:0.5rem 0.8rem; cursor:pointer;">
+<div class="mt-6 flex flex-wrap gap-2">
+	<Button type="button" variant="outline" onclick={toggleArchive} class="border-amber-600/50 text-amber-700 dark:text-amber-500">
 		{data.entry.archivedAt ? '一覧に戻す' : 'アーカイブする'}
-	</button>
-	<button type="button" onclick={deleteEntry} style="border:1px solid var(--danger); background:var(--card); color:var(--danger); border-radius:0.5rem; padding:0.5rem 0.8rem; cursor:pointer;"
-		>削除する</button
-	>
+	</Button>
+	<Button type="button" variant="destructive" onclick={deleteEntry}>削除する</Button>
 </div>
-{#if actionError}<p style="color:var(--danger);">{actionError}</p>{/if}
+{#if actionError}<p class="mt-2 text-sm text-destructive">{actionError}</p>{/if}
