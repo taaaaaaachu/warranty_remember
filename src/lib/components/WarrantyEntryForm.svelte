@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { RadioGroup, RadioGroupItem } from '#lib/components/ui/radio-group/index.js';
 	import { untrack } from 'svelte';
 	import { localDateInput } from '#lib/format.js';
 
@@ -46,6 +50,9 @@
 	let contactNote = $state(init.contactNote ?? '');
 	let memo = $state(init.memo ?? '');
 
+	// iPhone の Safari で日付欄がはみ出さないようにする。
+	const dateInput = 'appearance-none [&::-webkit-date-and-time-value]:text-left';
+
 	let saving = $state(false);
 	let error = $state('');
 
@@ -89,88 +96,86 @@
 	}
 </script>
 
-<form onsubmit={submit} style="display:flex; flex-direction:column; gap:0.9rem;">
-	<label style="display:flex; flex-direction:column; gap:0.25rem;">
-		<span>ガジェット名</span>
-		<input bind:value={name} placeholder="ワイヤレスイヤホン" required />
+<form onsubmit={submit} class="flex flex-col gap-4">
+	<label class="grid gap-1.5 text-sm font-medium">
+		ガジェット名
+		<Input bind:value={name} placeholder="ワイヤレスイヤホン" required />
 	</label>
 
-	<div style="display:flex; gap:0.9rem; flex-wrap:wrap;">
-		<label style="display:flex; flex-direction:column; gap:0.25rem; flex:1; min-width:10rem;">
-			<span>カテゴリー(任意)</span>
-			<input bind:value={category} placeholder="家電" />
+	<div class="grid gap-4 sm:grid-cols-3">
+		<label class="grid gap-1.5 text-sm font-medium">
+			カテゴリー(任意)
+			<Input bind:value={category} placeholder="家電" />
 		</label>
-		<label style="display:flex; flex-direction:column; gap:0.25rem; flex:1; min-width:10rem;">
-			<span>メーカー(任意)</span>
-			<input bind:value={manufacturer} />
+		<label class="grid gap-1.5 text-sm font-medium">
+			メーカー(任意)
+			<Input bind:value={manufacturer} />
 		</label>
-		<label style="display:flex; flex-direction:column; gap:0.25rem; flex:1; min-width:10rem;">
-			<span>型番(任意)</span>
-			<input bind:value={modelNumber} />
+		<label class="grid gap-1.5 text-sm font-medium">
+			型番(任意)
+			<Input bind:value={modelNumber} />
 		</label>
 	</div>
 
-	<label style="display:flex; flex-direction:column; gap:0.25rem;">
-		<span>シリアル番号(任意)</span>
-		<input bind:value={serialNumber} />
+	<label class="grid gap-1.5 text-sm font-medium">
+		シリアル番号(任意)
+		<Input bind:value={serialNumber} />
 	</label>
 
-	<fieldset style="border:1px solid var(--border); border-radius:0.5rem; padding:0.8rem;">
-		<legend style="padding:0 0.4rem; color:var(--muted);">購入情報</legend>
-		<div style="display:flex; gap:0.9rem; flex-wrap:wrap;">
-			<label style="display:flex; flex-direction:column; gap:0.25rem; flex:1; min-width:10rem;">
-				<span>購入日</span>
-				<input bind:value={purchasedAt} type="date" required />
+	<fieldset class="rounded-lg border p-3">
+		<legend class="px-1 text-sm text-muted-foreground">購入情報</legend>
+		<div class="grid gap-4 sm:grid-cols-3">
+			<label class="grid gap-1.5 text-sm font-medium">
+				購入日
+				<Input bind:value={purchasedAt} type="date" required class={dateInput} />
 			</label>
-			<label style="display:flex; flex-direction:column; gap:0.25rem; flex:1; min-width:10rem;">
-				<span>購入店舗・場所(任意)</span>
-				<input bind:value={purchasedFrom} placeholder="Amazon" />
+			<label class="grid gap-1.5 text-sm font-medium">
+				購入店舗・場所(任意)
+				<Input bind:value={purchasedFrom} placeholder="Amazon" />
 			</label>
-			<label style="display:flex; flex-direction:column; gap:0.25rem; flex:1; min-width:8rem;">
-				<span>金額(任意・円)</span>
-				<input bind:value={price} type="text" inputmode="numeric" />
+			<label class="grid gap-1.5 text-sm font-medium">
+				金額(任意・円)
+				<Input bind:value={price} type="text" inputmode="numeric" />
 			</label>
 		</div>
 	</fieldset>
 
-	<fieldset style="border:1px solid var(--border); border-radius:0.5rem; padding:0.8rem;">
-		<legend style="padding:0 0.4rem; color:var(--muted);">保証</legend>
-		<div style="display:flex; gap:1rem; margin-bottom:0.6rem; font-size:0.9rem;">
-			<label style="display:flex; align-items:center; gap:0.3rem;">
-				<input type="radio" bind:group={endDateMode} value="months" />
+	<fieldset class="flex flex-col gap-3 rounded-lg border p-3">
+		<legend class="px-1 text-sm text-muted-foreground">保証</legend>
+		<RadioGroup bind:value={endDateMode} class="flex flex-wrap gap-x-4 gap-y-2" aria-label="保証終了日の決め方">
+			<label class="flex items-center gap-2 text-sm">
+				<RadioGroupItem value="months" />
 				購入日+期間(月数)から自動計算
 			</label>
-			<label style="display:flex; align-items:center; gap:0.3rem;">
-				<input type="radio" bind:group={endDateMode} value="manual" />
+			<label class="flex items-center gap-2 text-sm">
+				<RadioGroupItem value="manual" />
 				保証終了日を直接指定
 			</label>
-		</div>
+		</RadioGroup>
 		{#if endDateMode === 'months'}
-			<label style="display:flex; flex-direction:column; gap:0.25rem; max-width:12rem;">
-				<span>保証期間(月数)</span>
-				<input bind:value={warrantyMonths} type="text" inputmode="numeric" required />
+			<label class="grid max-w-48 gap-1.5 text-sm font-medium">
+				保証期間(月数)
+				<Input bind:value={warrantyMonths} type="text" inputmode="numeric" required />
 			</label>
 		{:else}
-			<label style="display:flex; flex-direction:column; gap:0.25rem; max-width:12rem;">
-				<span>保証終了日</span>
-				<input bind:value={warrantyEndAt} type="date" required />
+			<label class="grid max-w-48 gap-1.5 text-sm font-medium">
+				保証終了日
+				<Input bind:value={warrantyEndAt} type="date" required class={dateInput} />
 			</label>
 		{/if}
 	</fieldset>
 
-	<label style="display:flex; flex-direction:column; gap:0.25rem;">
-		<span>保証を使うときの問い合わせ先(任意)</span>
-		<input bind:value={contactNote} placeholder="メーカーサポート 0120-xxx-xxx" />
+	<label class="grid gap-1.5 text-sm font-medium">
+		保証を使うときの問い合わせ先(任意)
+		<Input bind:value={contactNote} placeholder="メーカーサポート 0120-xxx-xxx" />
 	</label>
 
-	<label style="display:flex; flex-direction:column; gap:0.25rem;">
-		<span>メモ(任意)</span>
-		<textarea bind:value={memo} rows="3" style="width:100%; box-sizing:border-box; font-family:inherit;"></textarea>
+	<label class="grid gap-1.5 text-sm font-medium">
+		メモ(任意)
+		<Textarea bind:value={memo} rows={3} />
 	</label>
 
-	{#if error}<p style="color:var(--danger); margin:0;">{error}</p>{/if}
+	{#if error}<p class="text-sm text-destructive">{error}</p>{/if}
 
-	<button type="submit" disabled={saving} style="background:var(--accent); color:#fff; border:none; border-radius:0.5rem; padding:0.6rem; font-size:1rem; cursor:pointer;">
-		{saving ? '保存中…' : submitLabel}
-	</button>
+	<Button type="submit" disabled={saving}>{saving ? '保存中…' : submitLabel}</Button>
 </form>
