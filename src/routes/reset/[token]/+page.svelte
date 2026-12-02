@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Card, CardContent, CardDescription, CardHeader } from '#lib/components/ui/card/index.js';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -25,36 +28,40 @@
 	}
 </script>
 
-<h1 style="font-size:1.3rem;">ログイン方法の再設定</h1>
+<Card class="mx-auto my-8 max-w-md">
+	<CardHeader>
+		<h1 class="text-xl font-semibold">ログイン方法の再設定</h1>
+		{#if data.username !== null}
+			<CardDescription>
+				<b class="text-foreground">{data.username}</b> の新しいパスワードを設定するか、パスキーを登録してください。登録済みのパスキーはすべて削除され、ほかの端末のログインもすべてログアウトされます。
+			</CardDescription>
+		{/if}
+	</CardHeader>
+	<CardContent class="flex flex-col gap-3">
+		{#if data.username === null}
+			<p class="text-sm text-destructive">このリンクは使えません(期限切れ・使用済み・取り消し済み)。管理者に再発行を依頼してください。</p>
+		{:else}
+			<h2 class="font-medium">新しいパスワードを設定</h2>
+			<form method="POST" use:enhance class="flex flex-col gap-3">
+				<input name="username" autocomplete="username" value={data.username} hidden readonly />
+				<label class="grid gap-1.5 text-sm font-medium">
+					新しいパスワード(8〜256文字)
+					<Input name="password" type="password" autocomplete="new-password" minlength={8} maxlength={256} required />
+				</label>
+				<label class="grid gap-1.5 text-sm font-medium">
+					新しいパスワード(確認)
+					<Input name="password2" type="password" autocomplete="new-password" minlength={8} maxlength={256} required />
+				</label>
+				{#if form?.error}<p class="text-sm text-destructive">{form.error}</p>{/if}
+				<Button type="submit">パスワードを設定してログイン</Button>
+			</form>
 
-{#if data.username === null}
-	<p style="color:var(--danger);">このリンクは使えません(期限切れ・使用済み・取り消し済み)。管理者に再発行を依頼してください。</p>
-{:else}
-	<p style="color:var(--muted); font-size:0.9rem; max-width:28rem;">
-		<b>{data.username}</b> の新しいパスワードを設定するか、パスキーを登録してください。登録済みのパスキーはすべて削除され、ほかの端末のログインもすべてログアウトされます。
-	</p>
-
-	<h2 style="font-size:1rem;">新しいパスワードを設定</h2>
-	<form method="POST" use:enhance style="display:flex; flex-direction:column; gap:0.8rem; max-width:22rem;">
-		<input name="username" autocomplete="username" value={data.username} hidden readonly />
-		<label style="display:flex; flex-direction:column; gap:0.25rem;">
-			<span>新しいパスワード(8〜256文字)</span>
-			<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="256" required />
-		</label>
-		<label style="display:flex; flex-direction:column; gap:0.25rem;">
-			<span>新しいパスワード(確認)</span>
-			<input name="password2" type="password" autocomplete="new-password" minlength="8" maxlength="256" required />
-		</label>
-		{#if form?.error}<p style="color:var(--danger); margin:0;">{form.error}</p>{/if}
-		<button type="submit" style="background:var(--accent); color:#fff; border:none; border-radius:0.5rem; padding:0.6rem; cursor:pointer;"
-			>パスワードを設定してログイン</button
-		>
-	</form>
-
-	<h2 style="font-size:1rem; margin-top:1.5rem;">またはパスキーを登録</h2>
-	<form onsubmit={onPasskey} style="display:flex; gap:0.5rem; max-width:22rem;">
-		<input bind:value={passkeyName} placeholder="名前(例: iPhone)" maxlength="50" style="flex:1; min-width:0;" />
-		<button type="submit" disabled={busy}>パスキーを登録</button>
-	</form>
-	{#if passkeyError}<p style="color:var(--danger);">{passkeyError}</p>{/if}
-{/if}
+			<h2 class="mt-3 font-medium">またはパスキーを登録</h2>
+			<form onsubmit={onPasskey} class="flex gap-2">
+				<Input bind:value={passkeyName} placeholder="名前(例: iPhone)" maxlength={50} class="flex-1" />
+				<Button type="submit" variant="outline" disabled={busy}>パスキーを登録</Button>
+			</form>
+			{#if passkeyError}<p class="text-sm text-destructive">{passkeyError}</p>{/if}
+		{/if}
+	</CardContent>
+</Card>
