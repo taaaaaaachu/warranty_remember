@@ -754,6 +754,6 @@
 			</form>
 		{/if}
 		{#if reauthError}<p class="text-sm text-destructive">{reauthError}</p>{/if}
-		<Button type="button" variant="ghost" class="self-end text-muted-foreground" onclick={() => (reauthRetry = null)}>やめる</Button>
+		<Button type="button" variant="ghost" class="justify-self-end text-muted-foreground" onclick={() => (reauthRetry = null)}>やめる</Button>
 	</DialogContent>
 </Dialog>
