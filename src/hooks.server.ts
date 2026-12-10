@@ -6,12 +6,19 @@ import { db } from '#lib/server/db/index.js';
 import { listUserHouseholds } from '#lib/server/households.js';
 import { dev } from '$app/env';
 import { allowedWithTemporaryPassword } from '#lib/server/apiGuard.js';
+import { csrfForbiddenResponse, isCsrfForbidden } from '#lib/server/csrf.js';
+import { publicOrigin } from '#lib/server/origin.js';
 
 function cookieOpts(expires: Date) {
 	return { path: '/', httpOnly: true, sameSite: 'lax' as const, secure: !dev, expires };
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
+	// SvelteKit 組み込みの CSRF 判定の代わり(開発中は行わないのも同じ)。
+	if (!dev && isCsrfForbidden(event.request, event.url, publicOrigin(event.url))) {
+		return csrfForbiddenResponse(event.request);
+	}
+
 	event.locals.user = null;
 	event.locals.session = null;
 	event.locals.households = [];

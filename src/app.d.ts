@@ -2,6 +2,8 @@
 import type { InstanceRole, HouseholdRole } from '#lib/rbac.js';
 
 declare global {
+	/** ビルド時の公開オリジン(vite.config.ts の define)。未指定なら空文字。 */
+	const __PATHS_ORIGIN__: string;
 	namespace App {
 		// interface Error {}
 		interface Locals {

@@ -94,6 +94,9 @@ Cloudflare Zero Trust ダッシュボード → **Networks → Tunnels** → 既
 1. `https://warranty.example.com/register` を開く。
 2. 最初のユーザーは招待コード不要で登録でき、**インスタンス管理者(super_admin)**になり、入力した名前で最初の世帯が作られる。
 3. ほかの人を招くには `/account` で招待コードを発行し、相手に `/register` で使ってもらう。
+4. AI エージェント(MCP)に保証登録を操作させるときは、エージェントに `https://warranty.example.com/mcp` を登録する。
+   OAuth に対応したエージェントは同意画面で世帯を選んで許可する。対応していないエージェントには、
+   `/account` の「エージェント接続」で発行したトークンを `Authorization: Bearer` として設定する。
 
 ---
 
@@ -132,6 +135,8 @@ SQLite と添付画像はどちらも `/docker/warranty_remember/data/` 配下(`
 | 画像アップロードで「アップロード形式が不正です」 | adapter-node の既定ボディサイズ上限(512K)を写真が超えている。`docker-compose.yml` の `BODY_SIZE_LIMIT=100M` が反映されているか確認し、最新版に差し替えて `docker compose up -d`。 |
 | 画像が表示されない | `data/uploads` の権限やボリュームマウントを確認。`UPLOAD_DIR=/data/uploads` はcompose側で固定済み。 |
 | Watchtowerが更新してくれない | 共用Watchtowerが動いているか、ラベル `com.centurylinklabs.watchtower.enable=true` が付いているかを確認。 |
+| エージェントが `/mcp` に繋がらない | Cloudflare の Bot Fight Mode や WAF、Access が `/mcp`・`/oauth/*`・`/.well-known/*` へのサーバーからのアクセスを止めていないか確認する。 |
+| エージェントの OAuth で「クライアントの情報を取得できませんでした」「登録されていないクライアント」 | エージェントの `client_id` が https の URL(CIMD)なら、NAS からその URL を取得できるか。DCR のエージェントで「登録されていないクライアント」と出たら、使われない登録は30日で消えるので、エージェント側で登録し直す。 |
 | 最初からやり直したい | プロジェクト停止 → File Station で `data/` を削除 → 起動(全データ消去)。 |
 
 ## 付録: ローカルでの動作確認(任意)

@@ -9,6 +9,7 @@
 	import { formatDate, formatDateTime } from '#lib/format.js';
 	import PasswordChangeForm from '#lib/components/PasswordChangeForm.svelte';
 	import InviteLinkShare from '#lib/components/InviteLinkShare.svelte';
+	import AgentConnectionsSection from '#lib/components/AgentConnectionsSection.svelte';
 	import {
 		ApiError,
 		REAUTH_REQUIRED,
@@ -511,6 +512,8 @@
 		{#if joinError}<p class="text-sm text-destructive">{joinError}</p>{/if}
 	</CardContent>
 </Card>
+
+<AgentConnectionsSection connections={data.agentConnections} households={data.households} mcpUrl={data.mcpUrl} {requestReauth} />
 
 {#if data.canManageInvites}
 	<Card class="mb-4">

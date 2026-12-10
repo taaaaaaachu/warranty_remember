@@ -22,6 +22,13 @@
       "when": 1792778941686,
       "tag": "0002_reset_links",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796871317851,
+      "tag": "0003_agent_connections",
+      "breakpoints": true
     }
   ]
 }
