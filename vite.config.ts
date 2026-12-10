@@ -4,6 +4,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+	// OAuth のメタデータで公開オリジンを返すため、paths.origin と同じ値をサーバーコードへ渡す(src/lib/server/origin.ts)。
+	define: { __PATHS_ORIGIN__: JSON.stringify(process.env.ORIGIN || '') },
 	plugins: [
 		tailwindcss(),
 		sveltekit({
