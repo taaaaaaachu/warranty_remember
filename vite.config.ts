@@ -18,6 +18,8 @@ export default defineConfig({
 			// 公開オリジン。未指定なら Host ヘッダーと https から決まる(本番の Cloudflare Tunnel 配下)。
 			// http で直接アクセスするローカル compose だけ、ビルド時に ORIGIN で渡す。
 			paths: { origin: process.env.ORIGIN || undefined },
+			// CSRF の判定は hooks で同じものを行い、OAuth のトークン・取り消しだけ除く(docs/adr/0004、src/lib/server/csrf.ts)。
+			csrf: { trustedOrigins: ['*'] },
 			serviceWorker: {
 				// CDN が古い service-worker.js をキャッシュし続ける問題を避けるため、
 				// 自動登録を止めて +layout.svelte からバージョン付きURLで手動登録する。
