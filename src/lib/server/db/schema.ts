@@ -108,6 +108,45 @@ export const memberships = sqliteTable(
 	]
 );
 
+/**
+ * エージェント接続(docs/adr/0004)。所属に結びつくので、脱退・除名・ユーザー削除で一緒に消える。
+ * トークンは SHA-256 ハッシュで持つ。手動発行はアクセストークンだけ(期限なし)、
+ * OAuth はアクセス(1時間)とリフレッシュを持ち、リフレッシュのたびに両方入れ替える。
+ */
+export const agentConnections = sqliteTable(
+	'agent_connections',
+	{
+		id: text('id').primaryKey(),
+		membershipId: text('membership_id')
+			.notNull()
+			.references(() => memberships.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		/** OAuth で作った接続のクライアント(CIMD の URL か DCR の id)。手動発行なら null。 */
+		clientId: text('client_id'),
+		accessHash: text('access_hash').notNull().unique(),
+		/** null = 期限なし(手動発行)。 */
+		accessExpiresAt: integer('access_expires_at'),
+		refreshHash: text('refresh_hash').unique(),
+		/** 1つ前のリフレッシュトークン。再び使われたら漏えいとみなして接続を消す。 */
+		previousRefreshHash: text('previous_refresh_hash'),
+		createdAt: integer('created_at').notNull(),
+		lastUsedAt: integer('last_used_at').notNull()
+	},
+	(t) => [index('agent_connections_membership_idx').on(t.membershipId)]
+);
+
+/**
+ * Dynamic Client Registration(RFC 7591)で登録された OAuth クライアント(docs/adr/0004)。
+ * CIMD のクライアントは URL が client_id なのでここには入らない。すべて公開クライアント。
+ */
+export const oauthClients = sqliteTable('oauth_clients', {
+	id: text('id').primaryKey(),
+	clientName: text('client_name'),
+	/** 登録された戻り先(JSON 配列)。 */
+	redirectUris: text('redirect_uris').notNull(),
+	createdAt: integer('created_at').notNull()
+});
+
 /** owner交代の保留申請。世帯ごとに保留は1件だけ。 */
 export const ownershipTransfers = sqliteTable(
 	'ownership_transfers',
@@ -214,3 +253,4 @@ export type OwnershipTransferRow = typeof ownershipTransfers.$inferSelect;
 export type InviteRow = typeof invites.$inferSelect;
 export type WarrantyEntryRow = typeof warrantyEntries.$inferSelect;
 export type AttachmentRow = typeof attachments.$inferSelect;
+export type AgentConnectionRow = typeof agentConnections.$inferSelect;

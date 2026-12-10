@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import type { Db } from './db';
 import { users, sessions, passkeys, resetLinks, type PasskeyRow } from './db/schema';
 import { hashSessionToken } from './auth';
+import { deleteUserAgentConnections } from './agentConnections';
 
 /**
  * リセットリンク(docs/adr/0003)。発行しただけでは何も変えず、使った時点で
@@ -65,6 +66,7 @@ export function consumeResetLink(db: Db, token: string, credential: NewCredentia
 		db.delete(passkeys).where(eq(passkeys.userId, userId)).run();
 		db.delete(sessions).where(eq(sessions.userId, userId)).run();
 		db.delete(resetLinks).where(eq(resetLinks.userId, userId)).run();
+		deleteUserAgentConnections(db, userId);
 		const passwordHash = 'passwordHash' in credential ? credential.passwordHash : null;
 		db.update(users).set({ passwordHash, mustChangePassword: false }).where(eq(users.id, userId)).run();
 		if ('passkey' in credential) db.insert(passkeys).values({ ...credential.passkey, userId }).run();
