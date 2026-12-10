@@ -4,7 +4,7 @@
 	import { Card, CardContent } from '#lib/components/ui/card/index.js';
 	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
 	import { page } from '$app/state';
-	import { isPasskeyCancel, reauthenticate } from '#lib/passkeyClient.js';
+	import { reauthenticate, reauthErrorMessage } from '#lib/passkeyClient.js';
 	import ReauthPrompt from '#lib/components/ReauthPrompt.svelte';
 
 	let { data, form } = $props();
@@ -27,7 +27,7 @@
 			await reauthenticate(password);
 			reauthed = true;
 		} catch (err) {
-			if (!isPasskeyCancel(err)) reauthError = err instanceof Error ? err.message : '本人確認できませんでした。';
+			reauthError = reauthErrorMessage(err) ?? reauthError;
 		} finally {
 			busy = false;
 		}

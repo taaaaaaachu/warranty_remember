@@ -17,6 +17,7 @@
 		deletePasskey,
 		isPasskeyCancel,
 		reauthenticate,
+		reauthErrorMessage,
 		removeOwnPassword,
 		renamePasskey
 	} from '#lib/passkeyClient.js';
@@ -71,7 +72,7 @@
 		try {
 			await reauthenticate(password);
 		} catch (err) {
-			if (!isPasskeyCancel(err)) reauthError = err instanceof Error ? err.message : '本人確認できませんでした。';
+			reauthError = reauthErrorMessage(err) ?? reauthError;
 			return;
 		} finally {
 			busy = false;
